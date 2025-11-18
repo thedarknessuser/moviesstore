@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block content %}
+<div class="container mt-5 mb-5">
+  <div class="row justify-content-center">
+    <div class="col-md-6">
+      <div class="card">
+        <div class="card-header bg-dark text-white">
+          <h4>User Profile</h4>
+        </div>
+        <div class="card-body text-center">
+          <!-- Profile Picture -->
+          <div class="mb-4">
+            {% if user.profile.profile_picture and user.profile.profile_picture.name != 'logo.png' %}
+              <img src="{{ user.profile.profile_picture.url }}" alt="Profile Picture" class="rounded-circle" style="width: 200px; height: 200px; object-fit: cover;">
+            {% else %}
+              <img src="{% static 'img/logo.png' %}" alt="Default Profile Picture" class="rounded-circle" style="width: 200px; height: 200px; object-fit: cover;">
+            {% endif %}
+          </div>
+
+          <!-- Username -->
+          <h5 class="mb-3">{{ user.username }}</h5>
+
+          <!-- Success Message -->
+          {% if template_data.success %}
+            <div class="alert alert-success" role="alert">
+              {{ template_data.success }}
+            </div>
+          {% endif %}
+
+          <!-- Error Message -->
+          {% if template_data.error %}
+            <div class="alert alert-danger" role="alert">
+              {{ template_data.error }}
+            </div>
+          {% endif %}
+
+          <!-- Upload Form -->
+          <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="mb-3">
+              <label for="id_profile_picture" class="form-label">Upload New Profile Picture</label>
+              {{ template_data.form.profile_picture }}
+            </div>
+            <button type="submit" class="btn btn-primary">Upload Picture</button>
+          </form>
+
+          <!-- Back Link -->
+          <div class="mt-4">
+            <a href="{% url 'home.index' %}" class="btn btn-secondary">Back to Home</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock content %}

@@ -1,6 +1,6 @@
 from django.shortcuts import render
 from django.contrib.auth import login as auth_login, authenticate, logout as auth_logout
-from .forms import CustomUserCreationForm, CustomErrorList
+from .forms import CustomUserCreationForm, CustomErrorList, ProfilePictureForm
 from django.shortcuts import redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User
@@ -46,3 +46,29 @@ def orders(request):
     template_data['title'] = 'Orders'
     template_data['orders'] = request.user.order_set.all()
     return render(request, 'accounts/orders.html', {'template_data': template_data})
+
+@login_required
+def profile(request):
+    from .models import UserProfile
+    
+    template_data = {}
+    template_data['title'] = 'User Profile'
+    
+    # Create profile if it doesn't exist
+    user_profile, created = UserProfile.objects.get_or_create(user=request.user)
+    
+    if request.method == 'GET':
+        form = ProfilePictureForm(instance=user_profile)
+        template_data['form'] = form
+        return render(request, 'accounts/profile.html', {'template_data': template_data})
+    elif request.method == 'POST':
+        form = ProfilePictureForm(request.POST, request.FILES, instance=user_profile)
+        if form.is_valid():
+            form.save()
+            template_data['success'] = 'Profile picture updated successfully!'
+            template_data['form'] = form
+            return render(request, 'accounts/profile.html', {'template_data': template_data})
+        else:
+            template_data['form'] = form
+            template_data['error'] = 'Failed to update profile picture.'
+            return render(request, 'accounts/profile.html', {'template_data': template_data})
